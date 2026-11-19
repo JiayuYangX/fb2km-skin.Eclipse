@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
-"""Zip skin folders into .fbskin files (store mode, skindef.txt first).
+"""Zip the dark and light skin folders into .fbskin files (store mode).
 
-The archive name comes from the `name:` line in each folder's skindef.txt.
+    python pack_skin.py                        write both packages into dist/
+    python pack_skin.py "D:/share/Download"    ... into that folder instead
 
-    python pack_skin.py                      pack dark/ and light/ into dist/
-    python pack_skin.py dark                 pack one folder
-    python pack_skin.py light -o build       choose the output folder
-    python pack_skin.py dark -o "D:/x.fbskin"    exact target (one source only)
+Archive names come from the `name:` line in each folder's skindef.txt.
 """
 
 import argparse
@@ -14,7 +12,7 @@ import zipfile
 from pathlib import Path
 
 BOM = b"\xff\xfe"
-DEFAULT_SOURCES = ("dark", "light")
+SOURCES = ("dark", "light")
 
 
 def read_text(path):
@@ -24,8 +22,6 @@ def read_text(path):
 
 def skin_name(folder):
     skindef = folder / "skindef.txt"
-    if not skindef.is_file():
-        raise SystemExit(f"{folder} is not a skin folder (no skindef.txt)")
     for line in read_text(skindef).splitlines():
         if line.startswith("name:"):
             return line.split(":", 1)[1].strip()
@@ -33,8 +29,7 @@ def skin_name(folder):
 
 
 def pack(src, out):
-    target = out if out.suffix.lower() == ".fbskin" else out / f"{skin_name(src)}.fbskin"
-    target.parent.mkdir(parents=True, exist_ok=True)
+    target = out / f"{skin_name(src)}.fbskin"
     files = sorted((p for p in src.iterdir() if p.is_file()),
                    key=lambda p: (p.name != "skindef.txt", p.name))
     with zipfile.ZipFile(target, "w", zipfile.ZIP_STORED) as z:
@@ -45,17 +40,20 @@ def pack(src, out):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("sources", nargs="*",
-                    help="skin folders (default: %s)" % " and ".join(DEFAULT_SOURCES))
-    ap.add_argument("-o", "--out", default="dist",
-                    help="output folder, or a full .fbskin path (default: dist)")
+    ap.add_argument("output", nargs="?", default="dist",
+                    help="folder to write the .fbskin files into (default: dist)")
     args = ap.parse_args()
 
-    sources = [Path(s) for s in (args.sources or DEFAULT_SOURCES)]
-    out = Path(args.out)
-    if out.suffix.lower() == ".fbskin" and len(sources) > 1:
-        raise SystemExit("-o names a single file, so pass exactly one source folder")
-    for src in sources:
+    out = Path(args.output)
+    if out.suffix.lower() == ".fbskin":
+        raise SystemExit("give a folder, not a file - two packages are written")
+    out.mkdir(parents=True, exist_ok=True)
+
+    for name in SOURCES:
+        src = Path(name)
+        if not (src / "skindef.txt").is_file():
+            hint = " - run generate_light_skin.py first" if name == "light" else ""
+            raise SystemExit(f"{src}{'/' if not str(src).endswith('/') else ''} has no skindef.txt{hint}")
         pack(src, out)
 
 
