@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""Build both skins from src/.
+
+    src/images/    raw material, untouched (the icon sources included)
+    src/layouts/   one set of subskins, no literal colours - fills reference
+                   names defined in the skin definition
+    src/skindef.txt  the same file for every theme, colours as @placeholders@
+
+    python generate.py            writes dark/ and light/
+
+Everything else is derived here: the thinning of the radio and network
+glyphs, the pressed state of the transport buttons, the seek bar and its
+knob, both page gradients and the artwork shadow.  The light skin is the
+dark one inverted, except for the page and the shadow which are drawn for
+light directly.
+"""
+
+import os
+import re
+import shutil
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+ROOT = Path(__file__).resolve().parent
+SRC = ROOT / "src"
+IMAGES = SRC / "images"
+LAYOUTS = SRC / "layouts"
+
+BOM, NL = b"\xff\xfe", "\r\n"
+
+DARK = "dark"
+LIGHT = "light"
+
+# ----------------------------------------------------------------- colour ---
+# every theme fills the same placeholders; nothing else differs between them
+PALETTE = {
+    # filled into skindef.txt for each theme
+    # (author and version are the same for both, set once below)
+    DARK: {
+        "name": "Eclipse Dark",
+        "background": "21,21,23",
+        "panel": "30,30,35",
+        "rule": "120,120,120",
+        "text": "240,240,240",
+        "dim": "175,175,175",
+    },
+    LIGHT: {
+        "name": "Eclipse Light",
+        "background": "250,250,253",
+        "panel": "225,225,220",
+        "rule": "135,135,135",
+        "text": "15,15,15",
+        "dim": "110,110,110",
+    },
+}
+
+# page gradient, top -> bottom, R == G in both themes
+PAGE = {
+    DARK: ((46, 46, 52), (18, 18, 21)),
+    LIGHT: ((247, 247, 251), (252, 252, 255)),
+}
+
+SHADOW = {DARK: {"alpha": 100}, LIGHT: {"alpha": 60}}
+SHADOW_BLUR, SHADOW_OFFSET, SHADOW_MARGIN = 30, 18, 96
+
+SEEKBAR = {  # played, track, knob
+    DARK: ((255, 255, 255), (70, 70, 70), (255, 255, 255)),
+    LIGHT: ((0, 0, 0), (185, 185, 185), (0, 0, 0)),
+}
+
+HOT_SCALE, HOT_DIM = 0.88, 0.70
+HOT_SOURCES = ("play-500", "pause-500", "skipback-500", "skipnext-500",
+               "shuffle-off-500", "shuffle-on-500", "repeat-off-500", "repeat-on-500")
+
+ICON_SIZE = 268          # the browse icons are drawn at 268 within 250 units
+THIN_AMOUNT = 1          # erosion radius in output pixels
+
+SEP = "//"
+
+
+# ---------------------------------------------------------------- helpers ---
+def read_text(path):
+    raw = Path(path).read_bytes()
+    return raw[2:].decode("utf-16-le") if raw[:2] == BOM else raw.decode("utf-8-sig")
+
+
+def write_text(path, text):
+    Path(path).write_bytes(BOM + text.encode("utf-16-le"))
+
+
+def clean(im):
+    """zero the colour of fully transparent pixels - keeps edges from bleeding"""
+    a = np.array(im.convert("RGBA"))
+    a[a[:, :, 3] == 0] = 0
+    return Image.fromarray(a, "RGBA")
+
+
+def as_rgba(im):
+    return im.convert("RGBA")
+
+
+def multiply(im, factor):
+    a = np.array(im).astype(np.float32)
+    a[:, :, :3] = np.clip(a[:, :, :3] * factor, 0, 255)
+    return Image.fromarray(a.astype(np.uint8), "RGBA")
+
+
+def invert(im):
+    a = np.array(im).astype(np.uint8)
+    out = 255 - a[:, :, :3]
+    return Image.fromarray(np.dstack([out, a[:, :, 3]]), "RGBA")
+
+
+def pressed(im):
+    """the glyph shrinks a notch and dims - used for every transport button"""
+    w, h = im.size
+    small = im.resize((max(1, round(w * HOT_SCALE)), max(1, round(h * HOT_SCALE))),
+                      Image.LANCZOS)
+    canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    canvas.paste(small, ((w - small.width) // 2, (h - small.height) // 2), small)
+    return multiply(canvas, HOT_DIM)
+
+
+def thin(im, amount=THIN_AMOUNT):
+    """erode the alpha a little so a bold glyph matches our lighter weight"""
+    im = im.resize((ICON_SIZE, ICON_SIZE), Image.LANCZOS)
+    a = np.array(im).astype(np.float32)
+    alpha = a[:, :, 3]
+    for _ in range(amount):
+        # 3x3 minimum: every stroke loses one pixel on each side
+        padded = np.pad(alpha, 1, mode="edge")
+        stack = [padded[dy:dy + alpha.shape[0], dx:dx + alpha.shape[1]]
+                 for dy in range(3) for dx in range(3)]
+        alpha = np.minimum.reduce(stack)
+    a[:, :, 3] = np.clip(alpha, 0, 255)
+    out = Image.fromarray(a.astype(np.uint8), "RGBA")
+    return out.filter(ImageFilter.GaussianBlur(0.6))
+
+
+def supersampled_line(size, rgb, thickness, ss=8):
+    w, h = size
+    big = Image.new("RGBA", (w * ss, h * ss), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    top = (h - thickness) * ss // 2
+    d.rounded_rectangle([0, top, w * ss - 1, top + thickness * ss - 1],
+                        radius=thickness * ss // 2, fill=rgb + (255,))
+    return big.resize((w, h), Image.LANCZOS)
+
+
+def supersampled_dot(size, rgb, ss=8):
+    w, h = size
+    big = Image.new("RGBA", (w * ss, h * ss), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    d.ellipse([0, (h - w) * ss // 2, w * ss - 1, (h - w) * ss // 2 + w * ss - 1],
+              fill=rgb + (255,))
+    return big.resize((w, h), Image.LANCZOS)
+
+
+def page_image(theme, side=2500):
+    top, bottom = PAGE[theme]
+    col = Image.new("RGB", (1, side))
+    col.putdata([tuple(round(a + (b - a) * y / (side - 1)) for a, b in zip(top, bottom))
+                 for y in range(side)])
+    return col.resize((side, side), Image.NEAREST)
+
+
+def shadow_image(theme, art=1000):
+    margin = SHADOW_MARGIN
+    side = art + 2 * margin
+    img = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([margin, margin + SHADOW_OFFSET, margin + art,
+                         margin + art + SHADOW_OFFSET],
+                        radius=26, fill=(0, 0, 0, SHADOW[theme]["alpha"]))
+    return img.filter(ImageFilter.GaussianBlur(SHADOW_BLUR))
+
+
+# ----------------------------------------------------------------- build ---
+def derived_images(theme):
+    """every image that is computed rather than taken from src/images.
+
+    The glyph-like ones are drawn once for the dark page and inverted for the
+    light one; the seek bar, page and shadow are drawn per theme instead.
+    """
+    out = {}
+    flip = (lambda im: invert(im)) if theme == LIGHT else (lambda im: im)
+    for base in HOT_SOURCES:
+        src = IMAGES / f"{base}.png"
+        if src.is_file():
+            out[f"{base}-hot.png"] = clean(flip(pressed(as_rgba(Image.open(src)))))
+
+    played, track, knob = SEEKBAR[theme]
+    out["position-1000-75-dawn.png"] = supersampled_line((1000, 75), played, 6)
+    out["position-1000-75-black.png"] = supersampled_line((1000, 75), track, 6)
+    out["position-marker-75.png"] = supersampled_dot((26, 75), knob)
+
+    radio = IMAGES / "source-radio.png"
+    if radio.is_file():
+        out["Icon-Radio-250.png"] = clean(flip(thin(as_rgba(Image.open(radio)))))
+    network = IMAGES / "source-network.png"
+    if network.is_file():
+        out["Icon-Network-250.png"] = clean(flip(thin(as_rgba(Image.open(network)))))
+
+    out["background-gradient.png"] = page_image(theme)
+    out["artwork-shadow.png"] = shadow_image(theme)
+    return out
+
+
+AUTHOR = "Jiayu"
+VERSION = "1.0"
+
+
+def build(theme):
+    target = ROOT / theme
+    shutil.rmtree(target, ignore_errors=True)
+    target.mkdir()
+
+    # raw images: dark ships them as-is, light inverts them
+    for src in sorted(IMAGES.iterdir()):
+        if not src.is_file() or src.name.startswith("source-"):
+            continue
+        if src.suffix.lower() != ".png":
+            shutil.copyfile(src, target / src.name)
+            continue
+        im = as_rgba(Image.open(src))
+        (invert(im) if theme == LIGHT else im).save(target / src.name, optimize=True)
+
+    # computed images
+    for name, im in derived_images(theme).items():
+        im.save(target / name, optimize=True)
+
+    # non-image files ride along untouched (LICENSE)
+    for src in sorted(SRC.iterdir()):
+        if src.is_file() and src.suffix != ".txt" and src.name != "LICENSE":
+            continue
+        if src.is_file() and src.name == "LICENSE":
+            shutil.copyfile(src, target / src.name)
+
+    # one set of subskins for both themes
+    for src in sorted(LAYOUTS.iterdir()):
+        write_text(target / src.name, read_text(src))
+
+    # the skin definition, placeholders filled
+    text = read_text(SRC / "skindef.txt").replace("\r\n", "\n").replace("\n", NL)
+    for key, value in PALETTE[theme].items():
+        text = text.replace(f"@{key}@", value)
+    text = text.replace("@author@", AUTHOR).replace("@version@", VERSION)
+    write_text(target / "skindef.txt", text.rstrip(NL))
+
+    files = [f for f in target.iterdir() if f.is_file()]
+    print(f"{theme:6} {len(files)} files")
+
+
+def main():
+    build(DARK)
+    build(LIGHT)
+
+
+if __name__ == "__main__":
+    main()

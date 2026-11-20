@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Zip the dark and light skin folders into .fbskin files (store mode).
 
-    python pack_skin.py                        write both packages into dist/
-    python pack_skin.py "D:/share/Download"    ... into that folder instead
+    python pack.py                        write both packages into dist/
+    python pack.py "D:/share/Download"    ... into that folder instead
 
 Archive names come from the `name:` line in each folder's skindef.txt.
 """
@@ -59,3 +59,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

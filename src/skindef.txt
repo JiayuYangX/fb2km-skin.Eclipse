@@ -1,0 +1,71 @@
+//General Information
+skin-format: 2
+name: @name@
+author: @author@
+version: @version@
+
+//Images
+defaultart: artwork-default-transparent-1000-1000.png
+iconplay: play-500.png
+iconpause: pause-500.png
+iconfolder: Icon-Folder-250.png
+iconfolder-album: Icon-Album-250.png
+iconfolder-all: Icon-All-250.png
+iconfolder-artist: Icon-Artist-250.png
+iconfolder-bits: Icon-Bits-250.png
+iconfolder-chorus: Icon-Chorus-250.png
+iconfolder-compilation: Icon-Album-250.png
+iconfolder-composer: Icon-Composer-250.png
+iconfolder-genre: Icon-Genre-250.png
+iconfolder-instrument: Icon-Instrumental-250.png
+iconfolder-orchestra: Icon-Orchestra-250.png
+iconfolder-period: Icon-Period-250.png
+iconfolder-playlist: Icon-Playlist-250.png
+iconfolder-rating: Icon-Rating-250.png
+iconfolder-style: Icon-Style-250.png
+iconfolder-title: Icon-Title-250.png
+iconfolder-type: Icon-Type-250.png
+iconfolder-year: Icon-Year-250.png
+iconfolder-upnp: Icon-Upnp-250.png
+iconfolder-radio: Icon-Radio-250.png
+iconfolder-network: Icon-Network-250.png
+iconfolder-shuffle: Icon-Shuffle-250.png
+
+//Colors and Fonts
+backgroundcol: @background@
+panelcol: @panel@
+rulecol: @rule@
+genericfont: @text@
+artistfont: @dim@
+titlefont: @text@;bold
+albumfont: @text@
+font-default: @text@
+font-artist: @dim@
+font-info: @dim@
+font-label: @text@
+font-value: @dim@
+
+//Landscape Subskins
+skin: 2000x1500-tablet landscape-16-12-2000x1500.txt
+skin: 2250x1500-tablet landscape-18-12-2250x1500.txt
+skin: 2000x1125 landscape-16-9-2000x1125.txt
+skin: 2125x1125 landscape-17-9-2125x1125.txt
+skin: 2436x1125 landscape-19.5-9-2436x1125.txt
+skin: 2500x1125 landscape-20-9-2500x1125.txt
+skin: 2625x1125 landscape-21-9-2625x1125.txt
+skin: 2750x1125 landscape-22-9-2750x1125.txt
+skin: 2875x1125 landscape-23-9-2875x1125.txt
+
+//Portrait Subskins
+skin: 1500x2000-tablet portrait-12-16-1500x2000.txt
+skin: 1500x2250-tablet portrait-12-18-1500x2250.txt
+skin: 1125x2000 portrait-9-16-1125x2000.txt
+skin: 1125x2250 portrait-9-18-1125x2250.txt
+skin: 1125x2436 portrait-9-19.5-1125x2436.txt
+skin: 1125x2500 portrait-9-20-1125x2500.txt
+skin: 1125x2625 portrait-9-21-1125x2625.txt
+skin: 1125x2750 portrait-9-22-1125x2750.txt
+
+//Portrait Subskins (for hiding status bar on iOS devices)
+skin: 1125x1930 portrait-notHSB-9-16-1125x1930.txt
+skin: 1125x2166 portrait-notHSB-9-19.5-1125x2166.txt
