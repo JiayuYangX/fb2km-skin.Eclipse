@@ -72,7 +72,8 @@ SEEKBAR = {  # played, track, knob
 
 HOT_SCALE, HOT_DIM = 0.88, 0.70
 HOT_SOURCES = ("play-500", "pause-500", "skipback-500", "skipnext-500",
-               "shuffle-off-500", "shuffle-on-500", "repeat-off-500", "repeat-on-500")
+               "shuffle-off-500", "shuffle-on-500", "repeat-off-500", "repeat-on-500",
+               "onetrack-off-500", "onetrack-on-500")
 
 ICON_SIZE = 268          # the browse icons are drawn at 268 within 250 units
 THIN_AMOUNT = 1          # erosion radius in output pixels
