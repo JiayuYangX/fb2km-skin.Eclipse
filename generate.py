@@ -159,12 +159,36 @@ def supersampled_dot(size, rgb, ss=8):
     return big.resize((w, h), Image.LANCZOS)
 
 
+# 8x8 ordered dither matrix, values 0..63
+BAYER = np.array([
+    [0, 32, 8, 40, 2, 34, 10, 42],
+    [48, 16, 56, 24, 50, 18, 58, 26],
+    [12, 44, 4, 36, 14, 46, 6, 38],
+    [60, 28, 52, 20, 62, 30, 54, 22],
+    [3, 35, 11, 43, 1, 33, 9, 41],
+    [51, 19, 59, 27, 49, 17, 57, 25],
+    [15, 47, 7, 39, 13, 45, 5, 37],
+    [63, 31, 55, 23, 61, 29, 53, 21],
+], dtype=np.float32) / 64.0
+
+
 def page_image(theme, side=2500):
+    """The page ramp, ordered-dithered.
+
+    A straight 8-bit ramp from 46 to 18 covers 28 levels over 2500 rows: one
+    step every 90 rows, which the eye sees as bands. Dithering mixes the two
+    nearest levels in an ordered pattern instead, and a browser that scales
+    the picture down averages the mix back into more levels than 8 bits hold.
+    """
     top, bottom = PAGE[theme]
-    col = Image.new("RGB", (1, side))
-    col.putdata([tuple(round(a + (b - a) * y / (side - 1)) for a, b in zip(top, bottom))
-                 for y in range(side)])
-    return col.resize((side, side), Image.NEAREST)
+    top = np.array(top, dtype=np.float32)
+    bottom = np.array(bottom, dtype=np.float32)
+    out = np.empty((side, side, 3), dtype=np.uint8)
+    for y in range(side):
+        v = top + (bottom - top) * (y / (side - 1))
+        thr = np.tile(BAYER[y % 8], side // 8 + 1)[:side]
+        out[y] = np.clip(np.floor(v[None, :] + thr[:, None]), 0, 255).astype(np.uint8)
+    return Image.fromarray(out, "RGB")
 
 
 def shadow_image(theme, art=1000):
