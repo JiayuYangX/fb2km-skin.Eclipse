@@ -202,7 +202,7 @@ def shadow_image(theme, art=1000):
     img = img.filter(ImageFilter.GaussianBlur(SHADOW_BLUR))
     # 投影画在框之上，所以封面会露出的那块必须挖空：洞的形状直接取框的 alpha，
     # 不猜圆角半径——框长什么样，洞就是什么样。
-    frame = as_rgba(Image.open(IMAGES / "artwork-frame-950-950-black.png")).resize((art, art), Image.LANCZOS)
+    frame = as_rgba(Image.open(IMAGES / "artwork-frame-1200-1200-black.png")).resize((art, art), Image.LANCZOS)
     fa = np.array(frame)[:, :, 3].astype(np.float32) / 255.0
     a = np.array(img, dtype=np.float32)
     a[margin:margin + art, margin:margin + art, 3] *= fa
@@ -277,7 +277,7 @@ def recolour(im, top_rgb, bottom_rgb):
 
 def frame_images(theme):
     out = {}
-    album = as_rgba(Image.open(IMAGES / "artwork-frame-950-950-black.png"))
+    album = as_rgba(Image.open(IMAGES / "artwork-frame-1200-1200-black.png"))
     for name, span in (("frame-album-portrait.png", ALBUM_PORTRAIT),
                        ("frame-album-landscape.png", ALBUM_LANDSCAPE)):
         out[name] = recolour(album, page_colour(theme, span[0]), page_colour(theme, span[1]))
