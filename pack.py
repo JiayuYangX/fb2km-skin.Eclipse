@@ -4,7 +4,9 @@
     python pack.py                        write both packages into dist/
     python pack.py "D:/share/Download"    ... into that folder instead
 
-Archive names come from the `name:` line in each folder's skindef.txt.
+Archive names come from the `name:` line in each folder's skindef.txt, with spaces
+turned into hyphens: GitHub replaces spaces in release assets with dots, so a file
+uploaded as "Eclipse Dark.fbskin" comes back down as "Eclipse.Dark.fbskin".
 """
 
 import argparse
@@ -29,7 +31,7 @@ def skin_name(folder):
 
 
 def pack(src, out):
-    target = out / f"{skin_name(src)}.fbskin"
+    target = out / f"{skin_name(src).replace(' ', '-')}.fbskin"
     files = sorted((p for p in src.iterdir() if p.is_file()),
                    key=lambda p: (p.name != "skindef.txt", p.name))
     with zipfile.ZipFile(target, "w", zipfile.ZIP_STORED) as z:
