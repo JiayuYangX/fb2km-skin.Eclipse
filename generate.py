@@ -41,7 +41,7 @@ PALETTE = {
     DARK: {
         "name": "Eclipse Dark",
         "background": "21,21,23",
-        "panel": "30,30,35",
+        "panel": "38,38,45",
         "rule": "120,120,120",
         "text": "240,240,240",
         "dim": "175,175,175",
@@ -49,7 +49,7 @@ PALETTE = {
     LIGHT: {
         "name": "Eclipse Light",
         "background": "250,250,253",
-        "panel": "225,225,220",
+        "panel": "224,226,234",
         "rule": "135,135,135",
         "text": "15,15,15",
         "dim": "110,110,110",
