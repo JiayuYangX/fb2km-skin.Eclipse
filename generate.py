@@ -62,7 +62,7 @@ PAGE = {
     LIGHT: ((247, 247, 251), (252, 252, 255)),
 }
 
-SHADOW = {DARK: {"alpha": 100}, LIGHT: {"alpha": 80}}
+SHADOW = {DARK: {"alpha": 100}, LIGHT: {"alpha": 40}}
 SHADOW_BLUR, SHADOW_OFFSET, SHADOW_MARGIN = 30, 12, 96
 
 SEEKBAR = {  # played, track, knob
