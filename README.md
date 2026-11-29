@@ -1,0 +1,132 @@
+# Eclipse — a skin for foobar2000 mobile
+
+Dark and light themes generated from a single set of sources. Modified from [NewMoon 2.0 by TAOKA-Daiki](https://hydrogenaudio.org/index.php?topic=125642.0).
+
+| Portrait | Portrait (light) | Browse |
+| --- | --- | --- |
+| ![Eclipse, portrait, dark](screenshots/portrait-dark.png) | ![Eclipse, portrait, light](screenshots/portrait-light.png) | ![Eclipse, browse view](screenshots/browse-dark.png) |
+
+| Landscape | Tablet |
+| --- | --- |
+| ![Eclipse, landscape, dark](screenshots/landscape-dark.png) | ![Eclipse, tablet, light](screenshots/tablet-light.png) |
+
+## Features
+
+- Dark and light variants
+- Gradient background on the playback screen
+- Rounded corners and a drop shadow on the album art
+- Pressed states for the transport buttons
+- Inherits every screen size NewMoon 2.0 supports
+
+## Layouts
+
+19 in total, registered by aspect ratio:
+
+- **Portrait:** 9:16, 9:18, 9:19.5, 9:20, 9:21, 9:22 · status-bar-hidden 9:16, 9:19.5 · tablet 12:16, 12:18
+- **Landscape:** 16:9, 17:9, 19.5:9, 20:9, 21:9, 22:9, 23:9 · tablet 16:12, 18:12
+
+## Install
+
+1. Download `Eclipse Dark.fbskin` or `Eclipse Light.fbskin` from Releases.
+2. In foobar2000 mobile: Tools → Choose Skin → Browse for skin file…, then pick the file.
+3. Tools → Choose Skin → **Eclipse Dark** / **Eclipse Light**.
+
+Requires a foobar2000 mobile build with format 2 support (v1.5 or newer).
+
+## Build
+
+Python 3 and Pillow.
+
+```
+python generate.py        # writes dark/ and light/
+python pack.py [outdir]   # packs each theme into a .fbskin
+```
+
+`dark/` and `light/` are generated — to customize the skin, edit `src/` and `generate.py`.
+
+## Theming
+
+Colors live in four constants at the top of `generate.py`:
+
+```
+PALETTE      text and panel colours, per theme
+PAGE         page background gradient
+SHADOW       album art drop shadow (alpha, blur, offset)
+PLACEHOLDER  album art placeholder tint
+```
+
+The tokens `@artwork-frame@`, `@next-frame@`, `@info-frame-*@`, `@panel@` and
+`@rule@` in the layouts are replaced per theme at build time.
+
+## Licence
+
+Based on NewMoon 2.0 (Copyright (c) 2024 TAOKA-Daiki) and released under its MIT
+terms, including the non-commercial restriction. A copy of the licence ships
+inside every skin package; see [LICENSE](LICENSE).
+
+---
+# Eclipse — foobar2000 移动版皮肤
+
+提供深色与浅色两套主题，使用同一组源文件生成。基于 [NewMoon 2.0（TAOKA-Daiki）](https://hydrogenaudio.org/index.php?topic=125642.0)修改而成。
+
+| 竖屏 | 竖屏（浅色） | 浏览视图 |
+| --- | --- | --- |
+| ![Eclipse 竖屏（深色）](screenshots/portrait-dark.png) | ![Eclipse 竖屏（浅色）](screenshots/portrait-light.png) | ![Eclipse 浏览视图](screenshots/browse-dark.png) |
+
+| 横屏 | 平板 |
+| --- | --- |
+| ![Eclipse 横屏（深色）](screenshots/landscape-dark.png) | ![Eclipse 平板（浅色）](screenshots/tablet-light.png) |
+
+## 特色
+
+- 提供深浅双色版本
+- 播放页渐变色背景
+- 封面图圆角与投影
+- 播放控制按钮按下效果
+- 继承 NewMoon 2.0 全部分辨率支持
+
+## 布局
+
+共 19 种布局，按宽高比注册：
+
+- **竖屏：** 9:16、9:18、9:19.5、9:20、9:21、9:22 · 无状态栏版 9:16、9:19.5 · 平板 12:16、12:18
+- **横屏：** 16:9、17:9、19.5:9、20:9、21:9、22:9、23:9 · 平板 16:12、18:12
+
+## 安装
+
+1. 从 Release 下载 `Eclipse Dark.fbskin` 或 `Eclipse Light.fbskin`。
+2. 打开 foobar2000 移动版，Tools → Choose Skin → Browse for skin file... 导入皮肤文件。
+3. 打开 foobar2000 移动版，Tools → Choose Skin → **Eclipse Dark** / **Eclipse Light**。
+
+需要支持 format 2 的 foobar2000 移动版版本（v1.5 及以上）。
+
+## 构建
+
+需要 Python 3 和 Pillow。
+
+```
+python generate.py        # 生成 dark/ 和 light/
+python pack.py [输出目录]  # 每个主题打成一个 .fbskin
+```
+
+`dark/`、`light/` 是生成产物，不要手动修改；自定义皮肤请修改 `src/` 和 `generate.py`。
+
+## 修改主题
+
+颜色集中在 `generate.py` 顶部四个常量：
+
+```
+PALETTE      各主题的文字与面板颜色
+PAGE         页面背景渐变
+SHADOW       封面投影（透明度、模糊、下移）
+PLACEHOLDER  封面占位图颜色
+```
+
+布局里的 `@artwork-frame@`、`@next-frame@`、`@info-frame-*@`、`@panel@`、`@rule@`
+由构建时按主题替换。
+
+## 许可
+
+基于 NewMoon 2.0（Copyright (c) 2024 TAOKA-Daiki），按其 MIT 条款（含非商业限制）发布，
+许可证随每个皮肤包附带，见 [LICENSE](LICENSE)。
+
