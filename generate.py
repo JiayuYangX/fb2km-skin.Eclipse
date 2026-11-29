@@ -213,6 +213,19 @@ def shadow_image(theme, art=1000):
 
 
 # ----------------------------------------------------------------- build ---
+
+def placeholder_image(theme, side, frame_file):
+    """panelcol 色的圆角方块：用框的 alpha 当遮罩，角上就是透明的。
+    这样占位图自己带圆角，和封面共用同一套圆角比例。"""
+    frame = as_rgba(Image.open(IMAGES / frame_file)).resize((side, side), Image.LANCZOS)
+    fa = np.array(frame)[:, :, 3].astype(np.float32) / 255.0
+    rgb = tuple(int(v) for v in PALETTE[theme]["panel"].split(","))
+    arr = np.zeros((side, side, 4), dtype=np.uint8)
+    arr[:, :, 0], arr[:, :, 1], arr[:, :, 2] = rgb
+    arr[:, :, 3] = np.clip((1.0 - fa) * 255.0, 0, 255).astype(np.uint8)
+    return Image.fromarray(arr, "RGBA")
+
+
 def derived_images(theme):
     """every image that is computed rather than taken from src/images.
 
@@ -240,6 +253,9 @@ def derived_images(theme):
 
     out["background-gradient.png"] = page_image(theme)
     out["artwork-shadow.png"] = shadow_image(theme)
+    out["artwork-default-1000-1000.png"] = placeholder_image(theme, 1000, "artwork-frame-1200-1200-black.png")
+    out["artwork-default-1200-1200.png"] = placeholder_image(theme, 1200, "artwork-frame-1200-1200-black.png")
+    out["artwork-default-next-150-150.png"] = placeholder_image(theme, 150, "artwork-frame-next2-950-950-black.png")
     return out
 
 
@@ -320,7 +336,7 @@ def build(theme):
     for src in sorted(IMAGES.iterdir()):
         if not src.is_file() or src.name.startswith("source-"):
             continue
-        if src.name.startswith(("artwork-frame", "infotable-frame")):
+        if src.name.startswith(("artwork-frame", "infotable-frame", "artwork-default")):
             continue
         if src.suffix.lower() != ".png":
             shutil.copyfile(src, target / src.name)
