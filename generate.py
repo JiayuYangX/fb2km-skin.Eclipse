@@ -199,7 +199,14 @@ def shadow_image(theme, art=1000):
     d.rounded_rectangle([margin, margin + SHADOW_OFFSET, margin + art,
                          margin + art + SHADOW_OFFSET],
                         radius=26, fill=(0, 0, 0, SHADOW[theme]["alpha"]))
-    return img.filter(ImageFilter.GaussianBlur(SHADOW_BLUR))
+    img = img.filter(ImageFilter.GaussianBlur(SHADOW_BLUR))
+    # 投影画在框之上，所以封面会露出的那块必须挖空：洞的形状直接取框的 alpha，
+    # 不猜圆角半径——框长什么样，洞就是什么样。
+    frame = as_rgba(Image.open(IMAGES / "artwork-frame-950-950-black.png")).resize((art, art), Image.LANCZOS)
+    fa = np.array(frame)[:, :, 3].astype(np.float32) / 255.0
+    a = np.array(img, dtype=np.float32)
+    a[margin:margin + art, margin:margin + art, 3] *= fa
+    return Image.fromarray(a.astype(np.uint8), "RGBA")
 
 
 # ----------------------------------------------------------------- build ---
@@ -237,6 +244,70 @@ AUTHOR = "Jiayu"
 VERSION = "1.0"
 
 
+
+# ---------------------------------------------------------------- frames ---
+
+# 每个“框”都是四角贴片：只在角上保留 alpha，把方角“切”成圆角。
+# 框画在上层，所以它要涂的是**被切掉那一层后面**的东西：
+#   - 封面 / 缩略图：页面渐变在角点处的颜色（压暗交给上层投影）
+#   - 信息表：框盖在 panelcol 面板上，切掉角后露出的是页面渐变
+# 同组布局的渐变位置差不到 2 级，所以一个主题几张就够。
+ALBUM_PORTRAIT = (0.075, 0.530)
+ALBUM_LANDSCAPE = (0.009, 0.853)
+THUMB_TOP = (0.045, 0.045)
+THUMB_BOTTOM = (0.833, 0.833)
+INFO_LARGE = (0.033, 0.567)
+INFO_MID = (0.600, 0.800)
+INFO_SMALL = (0.833, 0.967)
+
+
+def page_colour(theme, frac):
+    top, bottom = PAGE[theme]
+    return tuple(round(a + (b - a) * frac) for a, b in zip(top, bottom))
+
+
+def recolour(im, top_rgb, bottom_rgb):
+    """保留 alpha；上半涂 top_rgb，下半涂 bottom_rgb。"""
+    a = np.array(im.convert("RGBA"), dtype=np.uint8)
+    half = a.shape[0] // 2
+    a[:half, :, 0], a[:half, :, 1], a[:half, :, 2] = top_rgb
+    a[half:, :, 0], a[half:, :, 1], a[half:, :, 2] = bottom_rgb
+    return Image.fromarray(a, "RGBA")
+
+
+def frame_images(theme):
+    out = {}
+    album = as_rgba(Image.open(IMAGES / "artwork-frame-950-950-black.png"))
+    for name, span in (("frame-album-portrait.png", ALBUM_PORTRAIT),
+                       ("frame-album-landscape.png", ALBUM_LANDSCAPE)):
+        out[name] = recolour(album, page_colour(theme, span[0]), page_colour(theme, span[1]))
+    thumb = as_rgba(Image.open(IMAGES / "artwork-frame-next2-950-950-black.png")).resize((150, 150), Image.LANCZOS)
+    for name, span in (("frame-next-top.png", THUMB_TOP), ("frame-next-bottom.png", THUMB_BOTTOM)):
+        c = page_colour(theme, span[0])
+        out[name] = recolour(thumb, c, c)
+    for name, src_name, span in (
+            ("frame-info-large.png", "infotable-frame-1550-950-black.png", INFO_LARGE),
+            ("frame-info-mid.png", "infotable-frame-1550-350-black.png", INFO_MID),
+            ("frame-info-small.png", "infotable-frame-1550-240-black.png", INFO_SMALL)):
+        out[name] = recolour(as_rgba(Image.open(IMAGES / src_name)),
+                             page_colour(theme, span[0]), page_colour(theme, span[1]))
+    return out
+
+
+TABLET = ("landscape-16-12", "landscape-18-12")
+
+
+def layout_tokens(name):
+    landscape_wide = name.startswith("landscape") and not name.startswith(TABLET)
+    return {
+        "@artwork-frame@": "frame-album-landscape.png" if landscape_wide else "frame-album-portrait.png",
+        "@next-frame@": "frame-next-bottom.png" if name.startswith(TABLET) else "frame-next-top.png",
+        "@info-frame-large@": "frame-info-large.png",
+        "@info-frame-mid@": "frame-info-mid.png",
+        "@info-frame-small@": "frame-info-small.png",
+    }
+
+
 def build(theme):
     target = ROOT / theme
     shutil.rmtree(target, ignore_errors=True)
@@ -245,6 +316,8 @@ def build(theme):
     # raw images: dark ships them as-is, light inverts them
     for src in sorted(IMAGES.iterdir()):
         if not src.is_file() or src.name.startswith("source-"):
+            continue
+        if src.name.startswith(("artwork-frame", "infotable-frame")):
             continue
         if src.suffix.lower() != ".png":
             shutil.copyfile(src, target / src.name)
@@ -256,6 +329,10 @@ def build(theme):
     for name, im in derived_images(theme).items():
         im.save(target / name, optimize=True)
 
+    # corner frames, coloured for this theme
+    for name, im in frame_images(theme).items():
+        im.save(target / name, optimize=True)
+
     # non-image files ride along untouched (LICENSE)
     for src in sorted(SRC.iterdir()):
         if src.is_file() and src.suffix != ".txt" and src.name != "LICENSE":
@@ -263,9 +340,12 @@ def build(theme):
         if src.is_file() and src.name == "LICENSE":
             shutil.copyfile(src, target / src.name)
 
-    # one set of subskins for both themes
+    # one set of subskins for both themes, frame names filled in per layout
     for src in sorted(LAYOUTS.iterdir()):
-        write_text(target / src.name, read_text(src))
+        text = read_text(src)
+        for token, name in layout_tokens(src.name).items():
+            text = text.replace(token, name)
+        write_text(target / src.name, text)
 
     # the skin definition, placeholders filled
     text = read_text(SRC / "skindef.txt").replace("\r\n", "\n").replace("\n", NL)
