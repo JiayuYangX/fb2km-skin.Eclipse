@@ -352,12 +352,9 @@ def build(theme):
     for name, im in frame_images(theme).items():
         im.save(target / name, optimize=True)
 
-    # non-image files ride along untouched (LICENSE)
-    for src in sorted(SRC.iterdir()):
-        if src.is_file() and src.suffix != ".txt" and src.name != "LICENSE":
-            continue
-        if src.is_file() and src.name == "LICENSE":
-            shutil.copyfile(src, target / src.name)
+    # the licence rides along in every package, as the original skin does
+    if (ROOT / "LICENSE").is_file():
+        shutil.copyfile(ROOT / "LICENSE", target / "LICENSE")
 
     # one set of subskins for both themes, frame names filled in per layout
     for src in sorted(LAYOUTS.iterdir()):
