@@ -58,6 +58,12 @@ PLACEHOLDER  album art placeholder tint
 The tokens `@artwork-frame@`, `@next-frame@`, `@info-frame-*@`, `@panel@` and
 `@rule@` in the layouts are replaced per theme at build time.
 
+## Status
+
+Made with AI assistance - the layouts, the generator and this document. The skin is
+finished rather than abandoned: it is not under active development, but reports of
+something sitting in the wrong place are welcome.
+
 ## Licence
 
 Based on NewMoon 2.0 (Copyright (c) 2024 TAOKA-Daiki) and released under its MIT
@@ -124,6 +130,11 @@ PLACEHOLDER  封面占位图颜色
 
 布局里的 `@artwork-frame@`、`@next-frame@`、`@info-frame-*@`、`@panel@`、`@rule@`
 由构建时按主题替换。
+
+## 状态
+
+本皮肤（布局、生成脚本与本文档）由 AI 协助完成。它属于「已完成」而非「已弃坑」：
+不再持续开发，但发现哪里摆错了仍欢迎反馈。
 
 ## 许可
 
