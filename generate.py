@@ -40,7 +40,7 @@ PALETTE = {
     # (author and version are the same for both, set once below)
     DARK: {
         "name": "Eclipse Dark",
-        "background": "21,21,23",
+        "background": "13,13,18",
         "panel": "50,50,58",
         "rule": "120,120,120",
         "text": "240,240,240",
@@ -48,7 +48,7 @@ PALETTE = {
     },
     LIGHT: {
         "name": "Eclipse Light",
-        "background": "250,250,253",
+        "background": "252,252,255",
         "panel": "238,238,242",
         "rule": "135,135,135",
         "text": "15,15,15",
@@ -59,18 +59,21 @@ PALETTE = {
 # page gradient, top -> bottom, R == G in both themes
 PAGE = {
     DARK: ((46, 46, 52), (18, 18, 21)),
-    LIGHT: ((247, 247, 251), (252, 252, 255)),
+    LIGHT: ((252, 252, 255), (247, 247, 251)),
 }
 
-SHADOW = {DARK: {"alpha": 100}, LIGHT: {"alpha": 40}}
-SHADOW_BLUR, SHADOW_OFFSET, SHADOW_MARGIN = 30, 12, 96
+SHADOW = {
+    DARK:  {"alpha": 100, "blur": 30, "offset": 18, "radius": 26},
+    LIGHT: {"alpha": 40, "blur": 30, "offset": 12, "radius": 26},
+}
+SHADOW_MARGIN = 96
 
 SEEKBAR = {  # played, track, knob
     DARK: ((255, 255, 255), (70, 70, 70), (255, 255, 255)),
     LIGHT: ((0, 0, 0), (185, 185, 185), (0, 0, 0)),
 }
 
-HOT_SCALE, HOT_DIM = 0.88, 0.70
+HOT_SCALE, HOT_DIM = 0.9, 0.7
 HOT_SOURCES = ("play-500", "pause-500", "skipback-500", "skipnext-500",
                "shuffle-off-500", "shuffle-on-500", "repeat-off-500", "repeat-on-500",
                "onetrack-off-500", "onetrack-on-500")
@@ -196,10 +199,10 @@ def shadow_image(theme, art=1000):
     side = art + 2 * margin
     img = Image.new("RGBA", (side, side), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([margin, margin + SHADOW_OFFSET, margin + art,
-                         margin + art + SHADOW_OFFSET],
-                        radius=26, fill=(0, 0, 0, SHADOW[theme]["alpha"]))
-    img = img.filter(ImageFilter.GaussianBlur(SHADOW_BLUR))
+    d.rounded_rectangle([margin, margin + SHADOW[theme]["offset"], margin + art,
+                         margin + art + SHADOW[theme]["offset"]],
+                        radius=SHADOW[theme]["radius"], fill=(0, 0, 0, SHADOW[theme]["alpha"]))
+    img = img.filter(ImageFilter.GaussianBlur(SHADOW[theme]["blur"]))
     # 投影画在框之上，所以封面会露出的那块必须挖空：洞的形状直接取框的 alpha，
     # 不猜圆角半径——框长什么样，洞就是什么样。
     frame = as_rgba(Image.open(IMAGES / "artwork-frame-1200-1200-black.png")).resize((art, art), Image.LANCZOS)
