@@ -27,7 +27,7 @@ Dark and light themes generated from a single set of sources. Modified from [New
 
 ## Install
 
-1. Download `Eclipse Dark.fbskin` or `Eclipse Light.fbskin` from Releases.
+1. Download `Eclipse-Dark.fbskin` or `Eclipse-Light.fbskin` from Releases.
 2. In foobar2000 mobile: Tools → Choose Skin → Browse for skin file…, then pick the file.
 3. Tools → Choose Skin → **Eclipse Dark** / **Eclipse Light**.
 
@@ -94,9 +94,9 @@ inside every skin package; see [LICENSE](LICENSE).
 
 ## 安装
 
-1. 从 Release 下载 `Eclipse Dark.fbskin` 或 `Eclipse Light.fbskin`。
+1. 从 Release 下载 `Eclipse-Dark.fbskin` 或 `Eclipse-Light.fbskin`。
 2. 打开 foobar2000 移动版，Tools → Choose Skin → Browse for skin file... 导入皮肤文件。
-3. 打开 foobar2000 移动版，Tools → Choose Skin → **Eclipse Dark** / **Eclipse Light**。
+3. Tools → Choose Skin → **Eclipse Dark** / **Eclipse Light**。
 
 需要支持 format 2 的 foobar2000 移动版版本（v1.5 及以上）。
 
