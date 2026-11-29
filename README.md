@@ -4,11 +4,11 @@ Dark and light themes generated from a single set of sources. Modified from [New
 
 | Portrait | Portrait (light) | Browse |
 | --- | --- | --- |
-| ![Eclipse, portrait, dark](screenshots/portrait-dark.png) | ![Eclipse, portrait, light](screenshots/portrait-light.png) | ![Eclipse, browse view](screenshots/browse-dark.png) |
+| <img src="screenshots/portrait-dark.png" width="260" alt="Eclipse, portrait, dark"> | <img src="screenshots/portrait-light.png" width="260" alt="Eclipse, portrait, light"> | <img src="screenshots/browse-dark.png" width="325" alt="Eclipse, browse view"> |
 
 | Landscape | Tablet |
 | --- | --- |
-| ![Eclipse, landscape, dark](screenshots/landscape-dark.png) | ![Eclipse, tablet, light](screenshots/tablet-light.png) |
+| <img src="screenshots/landscape-dark.png" width="511" alt="Eclipse, landscape, dark"> | <img src="screenshots/tablet-light.png" width="345" alt="Eclipse, tablet, light"> |
 
 ## Features
 
@@ -71,11 +71,11 @@ inside every skin package; see [LICENSE](LICENSE).
 
 | 竖屏 | 竖屏（浅色） | 浏览视图 |
 | --- | --- | --- |
-| ![Eclipse 竖屏（深色）](screenshots/portrait-dark.png) | ![Eclipse 竖屏（浅色）](screenshots/portrait-light.png) | ![Eclipse 浏览视图](screenshots/browse-dark.png) |
+| <img src="screenshots/portrait-dark.png" width="260" alt="Eclipse 竖屏（深色）"> | <img src="screenshots/portrait-light.png" width="260" alt="Eclipse 竖屏（浅色）"> | <img src="screenshots/browse-dark.png" width="325" alt="Eclipse 浏览视图"> |
 
 | 横屏 | 平板 |
 | --- | --- |
-| ![Eclipse 横屏（深色）](screenshots/landscape-dark.png) | ![Eclipse 平板（浅色）](screenshots/tablet-light.png) |
+| <img src="screenshots/landscape-dark.png" width="511" alt="Eclipse 横屏（深色）"> | <img src="screenshots/tablet-light.png" width="345" alt="Eclipse 平板（浅色）"> |
 
 ## 特色
 
