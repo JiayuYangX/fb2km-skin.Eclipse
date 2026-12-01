@@ -44,6 +44,8 @@ python pack.py [outdir]   # packs each theme into a .fbskin
 
 `dark/` and `light/` are generated — to customize the skin, edit `src/` and `generate.py`.
 
+To see a layout change without repacking, I wrote a tool that previews the skin directly: [fb2km Skin Viewer](https://github.com/JiayuYangX/fb2km-skin-viewer). It is a Windows executable; it opens a skin folder or a `.fbskin`, renders the layouts the way the app does, can open audio files and a playlist so the labels show real values, and reloads when you save - no more packing and copying to the phone.
+
 ## Theming
 
 Colors live in four constants at the top of `generate.py`:
@@ -116,6 +118,8 @@ python pack.py [输出目录]  # 每个主题打成一个 .fbskin
 ```
 
 `dark/`、`light/` 是生成产物，不要手动修改；自定义皮肤请修改 `src/` 和 `generate.py`。
+
+改完布局想看效果，我写了一个工具可以直接预览皮肤：[fb2km Skin Viewer](https://github.com/JiayuYangX/fb2km-skin-viewer)。它是一个 Windows 可执行文件，打开皮肤目录或 `.fbskin`，按 App 的方式渲染各布局，可以打开音频文件和播放列表让标签显示真实数据，保存后自动重载，省得反复打包拷到手机。
 
 ## 修改主题
 
