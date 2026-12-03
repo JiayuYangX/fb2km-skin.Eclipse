@@ -361,9 +361,6 @@ def build(theme):
         text = read_text(src)
         for token, name in layout_tokens(src.name).items():
             text = text.replace(token, name)
-        # 面板底色用裸 RGB（设备对自定义颜色名解析不可靠）
-        text = text.replace("@panel@", PALETTE[theme]["panel"])
-        text = text.replace("@rule@", PALETTE[theme]["rule"])
         write_text(target / src.name, text)
 
     # the skin definition, placeholders filled
