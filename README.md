@@ -27,7 +27,7 @@ Dark and light themes generated from a single set of sources. Modified from [New
 
 ## Install
 
-1. Download `Eclipse-Dark.fbskin` or `Eclipse-Light.fbskin` from Releases.
+1. Download a package from Releases: `Eclipse-Dark.fbskin` / `Eclipse-Light.fbskin`, or the `-zh` builds for a Chinese interface.
 2. In foobar2000 mobile: Tools → Choose Skin → Browse for skin file…, then pick the file.
 3. Tools → Choose Skin → **Eclipse Dark** / **Eclipse Light**.
 
@@ -38,11 +38,11 @@ Requires a foobar2000 mobile build with format 2 support (v1.5 or newer).
 Python 3 and Pillow.
 
 ```
-python generate.py        # writes dark/ and light/
+python generate.py        # writes build/{en,zh}/{dark,light}/
 python pack.py [outdir]   # packs each theme into a .fbskin
 ```
 
-`dark/` and `light/` are generated — to customize the skin, edit `src/` and `generate.py`.
+`build/` holds the generated skins, two languages by two themes. To customize the skin, edit `src/` and `generate.py`; every visible word lives in the `STRINGS` table there, not in the layouts.
 
 To see a layout change without repacking, I wrote a tool that previews the skin directly: [fb2km Skin Viewer](https://github.com/JiayuYangX/fb2km-skin-viewer). It is a Windows executable; it opens a skin folder or a `.fbskin`, renders the layouts the way the app does, can open audio files and a playlist so the labels show real values, and reloads when you save - no more packing and copying to the phone.
 
@@ -102,7 +102,7 @@ inside every skin package; see [LICENSE](LICENSE).
 
 ## 安装
 
-1. 从 Release 下载 `Eclipse-Dark.fbskin` 或 `Eclipse-Light.fbskin`。
+1. 从 Release 下载：`Eclipse-Dark.fbskin` / `Eclipse-Light.fbskin`，或带 `-zh` 后缀的中文界面版。
 2. 打开 foobar2000 移动版，Tools → Choose Skin → Browse for skin file... 导入皮肤文件。
 3. Tools → Choose Skin → **Eclipse Dark** / **Eclipse Light**。
 
@@ -113,11 +113,11 @@ inside every skin package; see [LICENSE](LICENSE).
 需要 Python 3 和 Pillow。
 
 ```
-python generate.py        # 生成 dark/ 和 light/
+python generate.py        # 生成 build/{en,zh}/{dark,light}/
 python pack.py [输出目录]  # 每个主题打成一个 .fbskin
 ```
 
-`dark/`、`light/` 是生成产物，不要手动修改；自定义皮肤请修改 `src/` 和 `generate.py`。
+`build/` 是生成产物，按语言和主题各一份。要自定义皮肤请修改 `src/` 和 `generate.py`；界面上所有文字都在那里的 `STRINGS` 表里，不在布局文件中。
 
 改完布局想看效果，我写了一个工具可以直接预览皮肤：[fb2km Skin Viewer](https://github.com/JiayuYangX/fb2km-skin-viewer)。它是一个 Windows 可执行文件，打开皮肤目录或 `.fbskin`，按 App 的方式渲染各布局，可以打开音频文件和播放列表让标签显示真实数据，保存后自动重载，省得反复打包拷到手机。
 

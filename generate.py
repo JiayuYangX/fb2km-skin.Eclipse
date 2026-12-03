@@ -259,6 +259,83 @@ def derived_images(theme):
     return out
 
 
+# ----------------------------------------------------------------- strings ---
+# Every visible word lives here, not in the layouts: the same subskins build both
+# languages. Values may contain markup, which keeps the styling the same across
+# languages without splitting the layouts.
+STRINGS = {
+    "en": {
+        "album_artwork": "Album Artwork",
+        "no_artwork": "No Artwork",
+        "track_title": "Track Title",
+        "artist_name": "Artist Name",
+        "technical_info": "- Technical Information -",
+        "replaygain_info": "- ReplayGain Information -",
+        "next_artist_hint": "Next Artist (artwork displayed if available)",
+        "next_prefix": "[b][i]Next[-i] ►",
+        "hint_next_title": "[infosource-nextplaying][b][i]Next[-i] ► Next Title[-b] (see Settings > Advanced)",
+        "hint_next_artist": "[infosource-nextplaying][b][i]Next[-i] ► Next Title[-b] - [font-artist]Next Artist [font-artist](see Settings > Advanced)",
+        "hint_album_radio": "[font-info][b][i]Album Title[-i][-b] / [i]Radio Station Name[-i]",
+        "hint_album_year_radio": "[font-info][b][i]Album Title[-i][-b] (Year) / [b][i]Radio Station Name[-i][-b]",
+        "hint_radio_station": "[font-label]Radio Station",
+        "h_album_title": "Album Title",
+        "h_album_artist": "Album Artist",
+        "h_year": "Year",
+        "h_disc": "Disc Number",
+        "h_track": "Track Number",
+        "h_track_artist": "Track Artist",
+        "h_composer": "Composer / Performer",
+        "h_quality": "Source Quality",
+        "h_rg_album": "ReplayGain Album Gain / Peak",
+        "h_rg_track": "ReplayGain Track Gain / Peak",
+        "rg_line": '$if($or(%replaygain_album_gain%, %replaygain_track_gain%),ReplayGain   [Album: %replaygain_album_gain%   ][Track: %replaygain_track_gain%],)',
+        "size_line": "$if2(Size %filesize_natural%,-) / $if2(Last modified at %last_modified%,-)",
+        "h_url": "URL",
+        "hires_word": "Hi-Res Lossless",
+        "lossless_word": "Lossless",
+        "lossy_word": "Lossy",
+        "h_location": "Location",
+        "h_other": "Other",
+    },
+    "zh": {
+        "album_artwork": "专辑封面",
+        "no_artwork": "无封面",
+        "track_title": "标题",
+        "artist_name": "艺术家",
+        "technical_info": "- 技术信息 -",
+        "replaygain_info": "- 播放增益信息 -",
+        "next_artist_hint": "下一首艺术家（有封面时显示）",
+        "next_prefix": "[b][i]下一首[-i] ►",
+        "hint_next_title": "[infosource-nextplaying][b][i]下一首[-i] ► 下一首标题[-b]（见 设置 > 高级）",
+        "hint_next_artist": "[infosource-nextplaying][b][i]下一首[-i] ► 下一首标题[-b] - [font-artist]下一首艺术家 [font-artist]（见 设置 > 高级）",
+        "hint_album_radio": "[font-info][b][i]专辑[-i][-b] / [i]电台名[-i]",
+        "hint_album_year_radio": "[font-info][b][i]专辑[-i][-b]（年份）/ [b][i]电台名[-i][-b]",
+        "hint_radio_station": "[font-label]电台",
+        "h_album_title": "专辑",
+        "h_album_artist": "专辑艺术家",
+        "h_year": "年份",
+        "h_disc": "碟片编号",
+        "h_track": "音轨号",
+        "h_track_artist": "艺术家",
+        "h_composer": "作曲 / 表演者",
+        "h_quality": "音质",
+        "h_rg_album": "专辑增益 / 峰值",
+        "h_rg_track": "音轨增益 / 峰值",
+        "tech_line": "$upper(%__codec%)$if(%__bitrate%,$ifgreater(%__bitrate%,320,, '('%__bitrate% kbps')' ),)   $if2(%__bitspersample%,16) bit / $insert($div($if2(%samplerate%,44100),100),.,$sub($len($div($if2(%samplerate%,44100),100)),1)) kHz$if($strcmp(%__encoding%,lossless),$ifgreater(%samplerate%,44100,$ifgreater(%__bitspersample%,15,   Hi-Res 无损,   无损),   无损),$if(%__encoding%,   有损,))",
+        "rg_line": '$if($or(%replaygain_album_gain%, %replaygain_track_gain%),播放增益   [专辑: %replaygain_album_gain%   ][音轨: %replaygain_track_gain%],)',
+        "tech_line_value": "$upper(%__codec%)$ifgreater(%__bitrate%,320,, '('[%codec_profile% ]%__bitrate% kbps')' )  $if2(%__bitspersample%,16) bit / $insert($div($if2(%samplerate%,44100),100),.,$sub($len($div($if2(%samplerate%,44100),100)),1)) kHz$if($strcmp(%__encoding%,lossless),$ifgreater(%samplerate%,44100,$ifgreater(%__bitspersample%,15,   Hi-Res 无损,   无损),   无损),$if(%__encoding%,   有损,))",
+        "size_line": "$if2(大小 %filesize_natural%,-) / $if2(修改于 %last_modified%,-)",
+        "h_url": "网址",
+        "hires_word": "Hi-Res 无损",
+        "lossless_word": "无损",
+        "lossy_word": "有损",
+        "h_location": "位置",
+        "h_other": "其他",
+    },
+}
+
+LANGS = ("en", "zh")
+
 AUTHOR = "Jiayu"
 VERSION = "1.0"
 
@@ -327,10 +404,10 @@ def layout_tokens(name):
     }
 
 
-def build(theme):
-    target = ROOT / theme
+def build(theme, lang):
+    target = ROOT / "build" / lang / theme
     shutil.rmtree(target, ignore_errors=True)
-    target.mkdir()
+    target.mkdir(parents=True, exist_ok=True)
 
     # raw images: dark ships them as-is, light inverts them
     for src in sorted(IMAGES.iterdir()):
@@ -361,6 +438,8 @@ def build(theme):
         text = read_text(src)
         for token, name in layout_tokens(src.name).items():
             text = text.replace(token, name)
+        for key, value in STRINGS[lang].items():
+            text = text.replace(f"@{key}@", value)
         write_text(target / src.name, text)
 
     # the skin definition, placeholders filled
@@ -371,12 +450,13 @@ def build(theme):
     write_text(target / "skindef.txt", text.rstrip(NL))
 
     files = [f for f in target.iterdir() if f.is_file()]
-    print(f"{theme:6} {len(files)} files")
+    print(f"{lang}/{theme:6} {len(files)} files")
 
 
 def main():
-    build(DARK)
-    build(LIGHT)
+    for lang in LANGS:
+        build(DARK, lang)
+        build(LIGHT, lang)
 
 
 if __name__ == "__main__":

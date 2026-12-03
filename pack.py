@@ -14,7 +14,10 @@ import zipfile
 from pathlib import Path
 
 BOM = b"\xff\xfe"
-SOURCES = ("dark", "light")
+ROOT = Path(__file__).resolve().parent
+BUILD = ROOT / "build"
+THEMES = ("dark", "light")
+LANGS = ("en", "zh")
 
 
 def read_text(path):
@@ -30,8 +33,8 @@ def skin_name(folder):
     raise SystemExit(f"no `name:` line in {skindef}")
 
 
-def pack(src, out):
-    target = out / f"{skin_name(src).replace(' ', '-')}.fbskin"
+def pack(src, out, suffix=""):
+    target = out / f"{skin_name(src).replace(' ', '-')}{suffix}.fbskin"
     files = sorted((p for p in src.iterdir() if p.is_file()),
                    key=lambda p: (p.name != "skindef.txt", p.name))
     with zipfile.ZipFile(target, "w", zipfile.ZIP_STORED) as z:
@@ -51,12 +54,12 @@ def main():
         raise SystemExit("give a folder, not a file - two packages are written")
     out.mkdir(parents=True, exist_ok=True)
 
-    for name in SOURCES:
-        src = Path(name)
-        if not (src / "skindef.txt").is_file():
-            hint = " - run generate_light_skin.py first" if name == "light" else ""
-            raise SystemExit(f"{src}{'/' if not str(src).endswith('/') else ''} has no skindef.txt{hint}")
-        pack(src, out)
+    for lang in LANGS:
+        for theme in THEMES:
+            src = BUILD / lang / theme
+            if not (src / "skindef.txt").is_file():
+                raise SystemExit(f"{src} has no skindef.txt - run generate.py first")
+            pack(src, out, "" if lang == "en" else f"-{lang}")
 
 
 if __name__ == "__main__":
