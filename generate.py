@@ -73,7 +73,12 @@ SEEKBAR = {  # played, track, knob
     LIGHT: ((0, 0, 0), (185, 185, 185), (0, 0, 0)),
 }
 
-HOT_SCALE, HOT_DIM = 0.9, 0.7
+# The pressed transport buttons shrink a notch and take a factor of their own per
+# theme, chosen so the glyph lands near the dim colour the artist and info lines
+# use: dark dims a little, light dims more because its glyphs are inverted
+# (a factor f shows as 255 - 243f on the light page).
+HOT_SCALE = 0.90
+HOT_FACTOR = {DARK: 0.72, LIGHT: 0.6}
 HOT_SOURCES = ("play-500", "pause-500", "skipback-500", "skipnext-500",
                "shuffle-off-500", "shuffle-on-500", "repeat-off-500", "repeat-on-500",
                "onetrack-off-500", "onetrack-on-500")
@@ -117,14 +122,14 @@ def invert(im):
     return Image.fromarray(np.dstack([out, a[:, :, 3]]), "RGBA")
 
 
-def pressed(im):
-    """the glyph shrinks a notch and dims - used for every transport button"""
+def pressed(im, theme):
+    """the glyph shrinks a notch and dims to the theme's own secondary colour"""
     w, h = im.size
     small = im.resize((max(1, round(w * HOT_SCALE)), max(1, round(h * HOT_SCALE))),
                       Image.LANCZOS)
     canvas = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     canvas.paste(small, ((w - small.width) // 2, (h - small.height) // 2), small)
-    return multiply(canvas, HOT_DIM)
+    return multiply(canvas, HOT_FACTOR[theme])
 
 
 def thin(im, amount=THIN_AMOUNT):
@@ -237,7 +242,7 @@ def derived_images(theme):
     for base in HOT_SOURCES:
         src = IMAGES / f"{base}.png"
         if src.is_file():
-            out[f"{base}-hot.png"] = clean(flip(pressed(as_rgba(Image.open(src)))))
+            out[f"{base}-hot.png"] = clean(flip(pressed(as_rgba(Image.open(src)), theme)))
 
     played, track, knob = SEEKBAR[theme]
     out["position-1000-75-dawn.png"] = supersampled_line((1000, 75), played, 6)
